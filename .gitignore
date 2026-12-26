@@ -1,0 +1,17 @@
+# Build output
+/build/
+/dist/
+bin/
+obj/
+
+# Personal match data: never upload
+tracker/history.json
+tracker/names.txt
+tracker/results.txt
+tracker/report.html
+live/missed/
+live/settings.txt
+live/LiveTracker.exe
+*.log
+*.replay
+.claude/
