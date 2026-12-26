@@ -62,7 +62,7 @@ class MainWindow : Form
     static readonly string[] statNames = { "humans killed", "bots killed", "K/D vs humans" };
 
     int S(int v) { return (int)Math.Round(v * dpi); }
-    Font F(float size, FontStyle s) { var k = size + "|" + s; Font f; if (!fonts.TryGetValue(k, out f)) fonts[k] = f = new Font(face, size * 96 / 72 * dpi, s, GraphicsUnit.Pixel); return f; }
+    Font F(float size, FontStyle s) { var k = size + "|" + s + "|" + dpi; Font f; if (!fonts.TryGetValue(k, out f)) fonts[k] = f = new Font(face, size * 96 / 72 * dpi, s, GraphicsUnit.Pixel); return f; }
 
     public MainWindow(Engine e, App a)
     {
@@ -106,7 +106,7 @@ class MainWindow : Form
 
     void Style()
     {
-        foreach (var f in fonts.Values) f.Dispose(); fonts.Clear();
+        // Fonts are kept, not disposed: a control goes on using its old font when the new one is equal to it.
         BackColor = top.BackColor = bottom.BackColor = people.BackColor = look.Back; ForeColor = look.Ink; people.L = look;
         int dark = Look.Dark ? 1 : 0; Native.DwmSetWindowAttribute(Handle, 20, ref dark, 4);
         MinimumSize = new Size(S(380), S(460)); top.Height = S(246); bottom.Height = S(122);
