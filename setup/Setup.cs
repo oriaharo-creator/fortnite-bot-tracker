@@ -71,7 +71,7 @@ static class Work
         using (var r = Registry.CurrentUser.CreateSubKey(at.RunKey)) if (startup) r.SetValue("FortniteBotTracker", "\"" + at.Exe + "\" --background"); else r.DeleteValue("FortniteBotTracker", false);
         using (var r = Registry.CurrentUser.CreateSubKey(at.UninstallKey))
         {
-            r.SetValue("DisplayName", "Fortnite Bot Tracker"); r.SetValue("DisplayVersion", "1.1"); r.SetValue("Publisher", "Fortnite Bot Tracker"); r.SetValue("DisplayIcon", at.Exe); r.SetValue("InstallLocation", at.Program); r.SetValue("UninstallString", "\"" + at.Remover + "\" --uninstall"); r.SetValue("QuietUninstallString", "\"" + at.Remover + "\" --uninstall --quiet");
+            r.SetValue("DisplayName", "Fortnite Bot Tracker"); r.SetValue("DisplayVersion", "1.1.1"); r.SetValue("Publisher", "Fortnite Bot Tracker"); r.SetValue("DisplayIcon", at.Exe); r.SetValue("InstallLocation", at.Program); r.SetValue("UninstallString", "\"" + at.Remover + "\" --uninstall"); r.SetValue("QuietUninstallString", "\"" + at.Remover + "\" --uninstall --quiet");
             r.SetValue("EstimatedSize", (int)(files.Select(f => new FileInfo(Path.Combine(at.Program, f)).Length).Sum() / 1024), RegistryValueKind.DWord); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1);
         }
     }
