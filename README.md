@@ -10,7 +10,7 @@ It never connects to the game, reads its memory or changes its files. It uses on
 
 ## Install
 
-1. Build the setup (below), then run `dist\Fortnite Bot Tracker Setup.exe`. It installs for the current user and needs no administrator rights.
+1. Download `Fortnite.Bot.Tracker.Setup.exe` from [Releases](../../releases/latest), or build it yourself (below), and run it. It installs for the current user and needs no administrator rights.
 2. Open **Fortnite Bot Tracker** from the Start menu.
 
 Needs 64-bit Windows with a text recognition language installed (made and tested on Windows 11), and the [.NET 10 Runtime](https://dotnet.microsoft.com/download) to read replays. Replay recording must be on in Fortnite's settings.
@@ -30,5 +30,7 @@ Needs the .NET 10 SDK. Run:
 | `live` | The app: screen reading, in-game label, window |
 | `tracker` | The replay reader, using [FortniteReplayReader](https://www.nuget.org/packages/FortniteReplayReader) |
 | `setup` | Installer, icon and the list of known bot names |
+
+The libraries it includes are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 Not affiliated with Epic Games.
