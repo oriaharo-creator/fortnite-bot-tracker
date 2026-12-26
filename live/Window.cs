@@ -66,7 +66,7 @@ class MainWindow : Form
 
     public MainWindow(Engine e, App a)
     {
-        engine = e; app = a; Text = "Bot or Human"; using (var i = typeof(MainWindow).Assembly.GetManifestResourceStream("icon")) Icon = i != null ? new Icon(i) : app.Picture; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.Manual; KeyPreview = true;
+        engine = e; app = a; Text = "Fortnite Bot Tracker"; using (var i = typeof(MainWindow).Assembly.GetManifestResourceStream("icon")) Icon = i != null ? new Icon(i) : app.Picture; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.Manual; KeyPreview = true;
         people.F = F; people.S = S; people.Dock = DockStyle.Fill; top.Dock = DockStyle.Top; bottom.Dock = DockStyle.Bottom;
         typeof(Panel).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(top, true, null);
         checks = new[] { Check("Show it beside the name in the game", "label"), Check("Start with Windows and wait for Fortnite", "startup") };
@@ -202,7 +202,7 @@ class App : ApplicationContext
         { var key = k[0]; var it = new ToolStripMenuItem(k[1]) { Tag = key }; it.Click += delegate { Set(key, !Get(key)); if (window != null) window.Sync(); }; items.Add(it); menu.Items.Add(it); }
         menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Quit", null, delegate { Quit(); });
         menu.Opening += delegate { foreach (var it in items) it.Checked = Get((string)it.Tag); };
-        tray = new NotifyIcon { Icon = Picture, Text = "Bot or Human", ContextMenuStrip = menu, Visible = true }; tray.MouseClick += (s, x) => { if (x.Button == MouseButtons.Left) Open(); }; tray.BalloonTipClicked += delegate { Open(); };
+        tray = new NotifyIcon { Icon = Picture, Text = "Fortnite Bot Tracker", ContextMenuStrip = menu, Visible = true }; tray.MouseClick += (s, x) => { if (x.Button == MouseButtons.Left) Open(); }; tray.BalloonTipClicked += delegate { Open(); };
         engine.Changed = () => Ui(Refresh);
         engine.GameChanged = on => Ui(() => { if (on) tray.ShowBalloonTip(4000, "Fortnite is open", "I'll show who's a bot and who's human as you play.", ToolTipIcon.None); else overlay.Clear(); });
         engine.Solved = list => Ui(() => tray.ShowBalloonTip(6000, "The replay is in", string.Join("\n", list.Take(5)), ToolTipIcon.None));
@@ -228,7 +228,7 @@ class App : ApplicationContext
     void Refresh()
     {
         if (window != null && window.Visible) window.Fill();
-        var t = "Bot or Human: " + engine.Status; tray.Text = t.Length > 63 ? t.Substring(0, 63) : t;
+        var t = "Fortnite Bot Tracker: " + engine.Status; tray.Text = t.Length > 63 ? t.Substring(0, 63) : t;
     }
 
     public void Open() { if (window == null) window = new MainWindow(engine, this); if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal; window.Show(); window.Fill(); if (!test) window.Activate(); }
@@ -247,7 +247,7 @@ class App : ApplicationContext
         if (!mine) { if (!args.Contains("--background")) { Native.AllowSetForegroundWindow(-1); open.Set(); } return; }
         Native.SetProcessDpiAwarenessContext(new IntPtr(-4)); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         Engine.ClearShots(DateTime.Now.AddHours(-2));
-        int d = Array.IndexOf(args, "--data"); var data = d >= 0 && d + 1 < args.Length ? args[d + 1] : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Bot or Human");
+        int d = Array.IndexOf(args, "--data"); var data = d >= 0 && d + 1 < args.Length ? args[d + 1] : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fortnite Bot Tracker");
         var engine = new Engine(AppDomain.CurrentDomain.BaseDirectory, data);
         int i = Array.IndexOf(args, "--test"); if (i >= 0 && i + 1 < args.Length) engine.Process0 = args[i + 1]; i = Array.IndexOf(args, "--demos"); if (test && i >= 0 && i + 1 < args.Length) engine.Demos = args[i + 1];
         var app = new App(engine, args.Contains("--background"), test);

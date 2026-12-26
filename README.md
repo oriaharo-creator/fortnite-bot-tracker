@@ -1,4 +1,4 @@
-# Bot or Human
+# Fortnite Bot Tracker
 
 A Windows app that shows whether the players you eliminate in Fortnite, and the ones who eliminate you, are bots or humans.
 
@@ -10,12 +10,12 @@ It never connects to the game, reads its memory or changes its files. It uses on
 
 ## Install
 
-1. Build the setup (below), then run `dist\Bot or Human Setup.exe`. It installs for the current user and needs no administrator rights.
-2. Open **Bot or Human** from the Start menu.
+1. Build the setup (below), then run `dist\Fortnite Bot Tracker Setup.exe`. It installs for the current user and needs no administrator rights.
+2. Open **Fortnite Bot Tracker** from the Start menu.
 
 Needs 64-bit Windows with a text recognition language installed (made and tested on Windows 11), and the [.NET 10 Runtime](https://dotnet.microsoft.com/download) to read replays. Replay recording must be on in Fortnite's settings.
 
-Match history stays on your PC in `%LOCALAPPDATA%\Bot or Human`. To remove the app, use Windows Settings > Apps > Installed apps.
+Match history stays on your PC in `%LOCALAPPDATA%\Fortnite Bot Tracker`. To remove the app, use Windows Settings > Apps > Installed apps.
 
 ## Build
 

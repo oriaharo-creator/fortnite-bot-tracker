@@ -15,15 +15,24 @@ using Microsoft.Win32;
 // Where everything goes. "--root <folder>" keeps a test install away from the real one.
 class Places
 {
-    public string Program, Data, Menu, UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BotOrHuman", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; public bool Test;
-    public string Exe { get { return Path.Combine(Program, "Bot or Human.exe"); } }
+    public string Name = "Fortnite Bot Tracker", Program, Data, Menu, UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FortniteBotTracker", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; public bool Test;
+    public string Exe { get { return Path.Combine(Program, Name + ".exe"); } }
     public string Remover { get { return Path.Combine(Program, "Uninstall.exe"); } }
-    public string Shortcut { get { return Path.Combine(Menu, "Bot or Human.lnk"); } }
+    public string Shortcut { get { return Path.Combine(Menu, Name + ".lnk"); } }
     public string List { get { return Path.Combine(Program, "installed-files.txt"); } }
     public string Settings { get { return Path.Combine(Data, "settings.txt"); } }
+    // Version 1.0 was called "Bot or Human".
+    public static Places Before(string root)
+    {
+        var p = new Places(root) { Name = "Bot or Human" }; var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (root != null) { p.Program = Path.Combine(root, "old-program"); p.Data = Path.Combine(root, "old-data"); p.UninstallKey = @"Software\BotOrHumanSetupTest\OldUninstall"; }
+        else { p.Program = Path.Combine(local, "Programs", p.Name); p.Data = Path.Combine(local, p.Name); p.UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BotOrHuman"; }
+        return p;
+    }
+    public Places Old;
     public Places(string root)
     {
-        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); Program = Path.Combine(local, "Programs", "Bot or Human"); Data = Path.Combine(local, "Bot or Human"); Menu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); Program = Path.Combine(local, "Programs", Name); Data = Path.Combine(local, Name); Menu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         if (root == null) return; Test = true; Program = Path.Combine(root, "program"); Data = Path.Combine(root, "data"); Menu = Path.Combine(root, "menu"); UninstallKey = @"Software\BotOrHumanSetupTest\Uninstall"; RunKey = @"Software\BotOrHumanSetupTest\Run";
     }
 }
@@ -36,18 +45,22 @@ static class Work
         if (at.Test) return; EventWaitHandle quit;
         if (EventWaitHandle.TryOpenExisting("BotOrHumanQuit", out quit)) { quit.Set(); quit.Dispose(); }
         for (int i = 0; i < 60; i++) { Mutex m; if (!Mutex.TryOpenExisting("BotOrHuman", out m)) { Thread.Sleep(300); return; } m.Dispose(); Thread.Sleep(250); }
-        throw new Exception("Bot or Human is still open. Right-click the robot by the clock, choose Quit, then try again.");
+        throw new Exception("Fortnite Bot Tracker is still open. Right-click the robot by the clock, choose Quit, then try again.");
     }
 
     public static Dictionary<string, string> Read(Places at)
     {
-        var d = new Dictionary<string, string>(); if (File.Exists(at.Settings)) foreach (var l in File.ReadAllLines(at.Settings)) { int i = l.IndexOf('='); if (i > 0) d[l.Substring(0, i)] = l.Substring(i + 1); }
+        var file = !File.Exists(at.Settings) && at.Old != null ? at.Old.Settings : at.Settings;
+        var d = new Dictionary<string, string>(); if (File.Exists(file)) foreach (var l in File.ReadAllLines(file)) { int i = l.IndexOf('='); if (i > 0) d[l.Substring(0, i)] = l.Substring(i + 1); }
         return d;
     }
 
     public static void Install(Places at, string monitor, bool startup)
     {
-        CloseApp(at); Directory.CreateDirectory(at.Program); Directory.CreateDirectory(at.Data); Directory.CreateDirectory(at.Menu);
+        CloseApp(at);
+        // Coming from the old name: keep the history and settings, take the rest away.
+        if (at.Old != null) { if (Directory.Exists(at.Old.Data) && !Directory.Exists(at.Data)) Retry(() => Directory.Move(at.Old.Data, at.Data)); if (File.Exists(at.Old.List)) Uninstall(at.Old, false); }
+        Directory.CreateDirectory(at.Program); Directory.CreateDirectory(at.Data); Directory.CreateDirectory(at.Menu);
         var files = new List<string>();
         using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload")) using (var zip = new ZipArchive(s))
             foreach (var e in zip.Entries.Where(x => x.Name.Length > 0))
@@ -58,7 +71,7 @@ static class Work
         using (var r = Registry.CurrentUser.CreateSubKey(at.RunKey)) if (startup) r.SetValue("FortniteBotTracker", "\"" + at.Exe + "\" --background"); else r.DeleteValue("FortniteBotTracker", false);
         using (var r = Registry.CurrentUser.CreateSubKey(at.UninstallKey))
         {
-            r.SetValue("DisplayName", "Bot or Human"); r.SetValue("DisplayVersion", "1.0"); r.SetValue("Publisher", "Bot or Human"); r.SetValue("DisplayIcon", at.Exe); r.SetValue("InstallLocation", at.Program); r.SetValue("UninstallString", "\"" + at.Remover + "\" --uninstall"); r.SetValue("QuietUninstallString", "\"" + at.Remover + "\" --uninstall --quiet");
+            r.SetValue("DisplayName", "Fortnite Bot Tracker"); r.SetValue("DisplayVersion", "1.1"); r.SetValue("Publisher", "Fortnite Bot Tracker"); r.SetValue("DisplayIcon", at.Exe); r.SetValue("InstallLocation", at.Program); r.SetValue("UninstallString", "\"" + at.Remover + "\" --uninstall"); r.SetValue("QuietUninstallString", "\"" + at.Remover + "\" --uninstall --quiet");
             r.SetValue("EstimatedSize", (int)(files.Select(f => new FileInfo(Path.Combine(at.Program, f)).Length).Sum() / 1024), RegistryValueKind.DWord); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1);
         }
     }
@@ -103,9 +116,9 @@ class SetupWindow : Form
 
     public SetupWindow(Places p, bool remove)
     {
-        at = p; removing = remove; bool update = File.Exists(at.Exe); var set = Work.Read(at); string v;
-        Text = removing ? "Uninstall Bot or Human" : "Bot or Human Setup"; Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.Manual; DoubleBuffered = true; BackColor = look.Back; ForeColor = look.Ink;
-        title = removing ? "Remove Bot or Human?" : "Bot or Human"; text = removing ? "This takes the app off your PC and out of the Start menu." : "Shows who's a bot and who's human while you play Fortnite. It goes in your Start menu.";
+        at = p; removing = remove; bool update = File.Exists(at.Exe) || at.Old != null && File.Exists(at.Old.Exe); var set = Work.Read(at); string v;
+        Text = removing ? "Uninstall Fortnite Bot Tracker" : "Fortnite Bot Tracker Setup"; Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.Manual; DoubleBuffered = true; BackColor = look.Back; ForeColor = look.Ink;
+        title = removing ? "Remove Fortnite Bot Tracker?" : "Fortnite Bot Tracker"; text = removing ? "This takes the app off your PC and out of the Start menu." : "Shows who's a bot and who's human while you play Fortnite. It goes in your Start menu.";
         go.Text = removing ? "Uninstall" : update ? "Update" : "Install"; tick.Text = removing ? "Also delete my match history and totals" : "Start with Windows and wait for Fortnite"; tick.Checked = !removing && (!set.TryGetValue("startup", out v) || v != "False");
         if (!removing) { var saved = set.TryGetValue("monitor", out v) ? v : ""; var list = MonitorChoice.All(saved); foreach (var m in list) where.Items.Add(m); where.SelectedIndex = MonitorChoice.Find(list, saved); Controls.Add(pick); Controls.Add(where); }
         Controls.Add(tick); Controls.Add(go); Controls.Add(cancel); AcceptButton = go; CancelButton = cancel; cancel.Click += delegate { Close(); }; go.Click += Go;
@@ -143,7 +156,7 @@ class SetupWindow : Form
                 busy = false; go.Enabled = cancel.Enabled = where.Enabled = tick.Enabled = true;
                 if (wrong != null) { title = removing ? "Couldn't remove it" : "Couldn't install it"; text = wrong; go.Text = "Try again"; Invalidate(); return; }
                 done = true; pick.Visible = where.Visible = tick.Visible = cancel.Visible = false; title = removing ? "It's gone" : "Ready"; go.Text = removing ? "Close" : "Open it";
-                text = removing ? (on ? "Your match history was deleted too." : "Your match history was kept, in case you come back.") : "Bot or Human is in your Start menu. Press the Windows key and type its name." + (Work.HasNet() ? "" : "\n\nTo check finished replays it also needs the free .NET 10 Runtime from Microsoft. Live labels work without it."); Invalidate();
+                text = removing ? (on ? "Your match history was deleted too." : "Your match history was kept, in case you come back.") : "Fortnite Bot Tracker is in your Start menu. Press the Windows key and type its name." + (Work.HasNet() ? "" : "\n\nTo check finished replays it also needs the free .NET 10 Runtime from Microsoft. Live labels work without it."); Invalidate();
             });
         }) { IsBackground = false }.Start();
     }
@@ -151,10 +164,10 @@ class SetupWindow : Form
     [STAThread]
     static int Main(string[] args)
     {
-        Func<string, string> opt = k => { int i = Array.IndexOf(args, k); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }; var at = new Places(opt("--root")); bool remove = args.Contains("--uninstall"), quiet = args.Contains("--quiet");
+        Func<string, string> opt = k => { int i = Array.IndexOf(args, k); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }; var at = new Places(opt("--root")) { Old = Places.Before(opt("--root")) }; bool remove = args.Contains("--uninstall"), quiet = args.Contains("--quiet");
         // A program can't delete itself, so the uninstaller works from a temporary copy.
         if (remove && string.Equals(Application.ExecutablePath, at.Remover, StringComparison.OrdinalIgnoreCase))
-        { var copy = Path.Combine(Path.GetTempPath(), "BotOrHumanUninstall.exe"); File.Copy(Application.ExecutablePath, copy, true); using (var p = Process.Start(new ProcessStartInfo(copy, string.Join(" ", args.Select(a => "\"" + a + "\""))) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() })) { } return 0; }
+        { var copy = Path.Combine(Path.GetTempPath(), "FortniteBotTrackerUninstall.exe"); File.Copy(Application.ExecutablePath, copy, true); using (var p = Process.Start(new ProcessStartInfo(copy, string.Join(" ", args.Select(a => "\"" + a + "\""))) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() })) { } return 0; }
         SetProcessDpiAwarenessContext(new IntPtr(-4)); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         if (quiet)
         {
